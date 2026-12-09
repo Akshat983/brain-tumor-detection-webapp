@@ -1,4 +1,4 @@
-# Brain Tumor Detection from MRI — Web Application (IIIT Bhopal)
+# Brain Tumor Detection from MRI - Web Application (IIIT Bhopal)
 
 An AI-powered medical imaging web application for classifying brain MRI scans into **4 diagnostic classes** (**Glioma**, **Meningioma**, **No Tumor**, **Pituitary**) using deep learning models with **Grad-CAM** visual localization and **Explainable AI (X-AI)** clinical insights.
 
@@ -57,7 +57,7 @@ webapp/
 
 4. Open **http://localhost:5000** in your browser.
 
-## Team — IIIT Bhopal
+## Team - IIIT Bhopal
 
 - **Faculty Co-ordinator:** Dr. Yatendra Sahu (Dept. of CSE, IIIT Bhopal)
 - **Researchers:** Akshat, Abhinav (B.Tech CSE, IIIT Bhopal)

@@ -45,7 +45,7 @@ NUM_CLASSES  = 4
 # Class order matches CANONICAL_NAMES in the notebook
 CLASS_LABELS = {0: "Glioma", 1: "Meningioma", 2: "No Tumor", 3: "Pituitary"}
 
-# Notebook-reported test accuracies — used for ensemble weighting & UI display
+# Notebook-reported test accuracies - used for ensemble weighting & UI display
 MODEL_ACCURACY = {
     'ResNet50'      : 97.78,   # best model
     'Custom CNN'    : 97.13,
