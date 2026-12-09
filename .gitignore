@@ -1,0 +1,20 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Trained model weights (exceeds GitHub 100 MB limit for resnet50_model.h5)
+models/*.h5
+
+# Runtime uploads
+uploads/
+
+# Virtual environments & env files
+venv/
+.venv/
+.env
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

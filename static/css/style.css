@@ -1,0 +1,175 @@
+/* ── Base ──────────────────────────────────────────────────────────── */
+:root {
+  --red:     #dc3545;
+  --dark:    #0d1117;
+  --card-bg: #161b22;
+  --border:  #30363d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--dark);
+  color: #e6edf3;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ── Navbar ────────────────────────────────────────────────────────── */
+#mainNav {
+  background: rgba(13,17,23,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────── */
+.hero-section {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at center top, #1a0a0a 0%, #0d1117 60%),
+              linear-gradient(135deg, #0d1117 0%, #1a0f1f 100%);
+  padding-top: 80px;
+}
+
+.hero-icon {
+  font-size: 4.5rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-12px); }
+}
+
+/* ── Model Strip ───────────────────────────────────────────────────── */
+.model-strip {
+  background: #0d1117;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.model-badge {
+  padding: .45rem 1.2rem;
+  border-radius: 50px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: #8b949e;
+  font-size: .85rem;
+}
+.model-badge.active { border-color: #238636; color: #3fb950; }
+
+/* ── Info Cards ────────────────────────────────────────────────────── */
+.info-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.modality-badge {
+  padding: .4rem .8rem;
+  border-radius: 8px;
+  font-size: .8rem;
+  font-weight: 600;
+  text-align: center;
+}
+.modality-badge.t1    { background: #1c2a3a; color: #79c0ff; }
+.modality-badge.t1ce  { background: #2a1c3a; color: #d2a8ff; }
+.modality-badge.t2    { background: #2a2a1c; color: #e3b341; }
+.modality-badge.flair { background: #1c3a2a; color: #56d364; }
+
+.label-card {
+  border: 1px solid;
+  border-radius: 8px;
+  padding: .75rem;
+  background: rgba(255,255,255,.03);
+}
+.label-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* ── Upload Card ───────────────────────────────────────────────────── */
+.upload-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 1.2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  background: rgba(255,255,255,.02);
+  color: #8b949e;
+}
+.drop-zone:hover { border-color: var(--red); background: rgba(220,53,69,.05); }
+.drop-zone.has-file { border-color: #238636; background: rgba(35,134,54,.05); color: #3fb950; }
+
+.modality-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.modality-dot.t1ce  { background: #d2a8ff; }
+.modality-dot.t2    { background: #e3b341; }
+.modality-dot.flair { background: #56d364; }
+
+/* ── Result Cards ──────────────────────────────────────────────────── */
+.result-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.pred-badge {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.scan-img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+/* Probability bars */
+.prob-bar-wrap { margin-bottom: .6rem; }
+.prob-bar-label { font-size: .8rem; color: #8b949e; margin-bottom: 2px; }
+.prob-bar-track { height: 6px; background: #21262d; border-radius: 3px; }
+.prob-bar-fill  { height: 6px; border-radius: 3px; transition: width .6s ease; }
+
+/* XAI */
+.xai-content .severity-badge {
+  display: inline-block;
+  padding: .25rem .75rem;
+  border-radius: 50px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+.xai-content .suggestion-item {
+  padding: .4rem .75rem;
+  margin: .25rem 0;
+  background: rgba(255,255,255,.04);
+  border-left: 3px solid var(--red);
+  border-radius: 0 6px 6px 0;
+  font-size: .85rem;
+}
+
+/* model comparison table */
+.model-row {
+  display: flex; align-items: center; gap: 1rem;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.model-row:last-child { border-bottom: none; }

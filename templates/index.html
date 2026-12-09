@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Tumor Detection from MRI - IIIT Bhopal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #222222;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #1a3c6e;
+            color: #ffffff;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        header img.logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: contain;
+            background: #fff;
+            padding: 3px;
+            flex-shrink: 0;
+        }
+
+        header .header-text h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        header .header-text p {
+            margin: 2px 0 0 0;
+            font-size: 13px;
+            color: #cfd8e6;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .model-select-wrap {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f7f9fc;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #dde3ed;
+        }
+
+        .model-select-wrap label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #1a3c6e;
+            white-space: nowrap;
+        }
+
+        .model-select-wrap select {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #b5c2d6;
+            font-size: 14px;
+            color: #1a3c6e;
+            background: #fff;
+            font-weight: 500;
+        }
+
+        .upload-box {
+            border: 2px dashed #1a3c6e;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f7f9fc;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .upload-box:hover, .upload-box.dragover {
+            background: #edf2f9;
+            border-color: #0d284f;
+        }
+
+        .upload-box input[type="file"] {
+            margin-top: 10px;
+        }
+
+        #preview-wrap {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+
+        #preview {
+            max-width: 100%;
+            max-height: 280px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        button {
+            display: block;
+            margin: 20px auto 0 auto;
+            background: #1a3c6e;
+            color: #ffffff;
+            border: none;
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:disabled {
+            background: #a3aebc;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background: #14315c;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 24px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            background: #f7f9fc;
+            display: none;
+        }
+
+        #result h2 {
+            margin-top: 0;
+            font-size: 19px;
+            color: #1a3c6e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0 16px 0;
+        }
+
+        #result .label {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+            color: #1a3c6e;
+        }
+
+        .severity-pill {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 9px;
+            font-size: 13px;
+        }
+
+        .bar-row .bar-name {
+            width: 110px;
+            font-weight: 500;
+        }
+
+        .bar-track {
+            flex: 1;
+            background: #e0e6ee;
+            border-radius: 4px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: #1a3c6e;
+            border-radius: 4px;
+            transition: width 0.7s ease;
+        }
+
+        .bar-pct {
+            width: 45px;
+            text-align: right;
+            font-weight: bold;
+            color: #1a3c6e;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            background: #ffffff;
+            border: 1px solid #dde3ed;
+            border-radius: 6px;
+            padding: 14px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #888888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a3c6e;
+            margin-top: 4px;
+        }
+
+        /* ── Grad-CAM Section ── */
+        .gradcam-section {
+            margin-top: 24px;
+            background: #ffffff;
+            border: 1px solid #dde3ed;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .gradcam-section h3 {
+            margin: 0 0 12px 0;
+            font-size: 15px;
+            color: #1a3c6e;
+        }
+
+        .image-compare-grid {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .img-col {
+            flex: 1;
+            text-align: center;
+        }
+
+        .img-col p {
+            font-size: 12px;
+            color: #666;
+            margin: 0 0 6px 0;
+            font-weight: 600;
+        }
+
+        .img-col img {
+            width: 100%;
+            max-height: 240px;
+            object-fit: contain;
+            border: 1px solid #ccd5e3;
+            border-radius: 6px;
+            background: #000;
+        }
+
+        /* ── X-AI Section ── */
+        .xai-box {
+            margin-top: 20px;
+            background: #ffffff;
+            border: 1px solid #dde3ed;
+            border-left: 4px solid #1a3c6e;
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .xai-box h4 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            color: #1a3c6e;
+        }
+
+        .xai-box p {
+            font-size: 13px;
+            color: #444;
+            margin: 0 0 10px 0;
+        }
+
+        .xai-meta {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .protocol-list {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 12.5px;
+            color: #333;
+        }
+
+        .protocol-list li {
+            margin-bottom: 4px;
+        }
+
+        /* ── Multi-Model Consensus ── */
+        .consensus-box {
+            margin-top: 20px;
+            background: #ffffff;
+            border: 1px solid #dde3ed;
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .consensus-box h4 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            color: #1a3c6e;
+        }
+
+        .consensus-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #edf1f7;
+            font-size: 13px;
+        }
+
+        .consensus-row:last-child {
+            border-bottom: none;
+        }
+
+        .consensus-name {
+            font-weight: 600;
+            width: 130px;
+        }
+
+        .consensus-pred {
+            flex: 1;
+            color: #1a3c6e;
+            font-weight: 500;
+        }
+
+        .consensus-conf {
+            font-weight: bold;
+        }
+
+        #status {
+            text-align: center;
+            font-size: 13px;
+            color: #666666;
+            margin-top: 10px;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #888888;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* ── Team Section ── */
+        .team-section {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 10px 20px 30px;
+        }
+
+        .team-section h2 {
+            font-size: 18px;
+            color: #1a3c6e;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #e0e6ee;
+            padding-bottom: 8px;
+        }
+
+        .team-grid {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .team-card {
+            background: #f7f9fc;
+            border: 1px solid #dde3ed;
+            border-radius: 8px;
+            padding: 18px 16px;
+            text-align: center;
+            width: 190px;
+        }
+
+        .team-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: top;
+            border: 3px solid #cfd8e6;
+            display: block;
+            margin: 0 auto 10px;
+            background: #e0e6ee;
+        }
+
+        .team-card .t-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1a3c6e;
+        }
+
+        .team-card .t-role {
+            font-size: 12px;
+            color: #666666;
+            margin-top: 3px;
+        }
+
+        .team-card .t-badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-guide {
+            background: #dce7f5;
+            color: #1a3c6e;
+        }
+
+        .badge-student {
+            background: #e8e0f5;
+            color: #5b3a8e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #f0f3f8;
+            color: #555555;
+            font-size: 13px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        footer img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <img class="logo" src="/elements/IIITlogo.png" alt="IIIT Bhopal Logo" onerror="this.src='https://iiitbhopal.ac.in/Document/Employee/Dr.%20Yatendra%20Sahu.jpg'" />
+        <div class="header-text">
+            <h1>Brain Tumor Detection from MRI</h1>
+            <p>Indian Institute of Information Technology, Bhopal</p>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Model Selector -->
+        <div class="model-select-wrap">
+            <label for="modelSelect">Select Deep Learning Model:</label>
+            <select id="modelSelect">
+                <option value="Ensemble" selected>Ensemble Consensus (Best — Accuracy-Weighted)</option>
+                <option value="ResNet50">ResNet-50 (Best Single Model — 97.78% Test Accuracy)</option>
+                <option value="Custom CNN">Custom CNN (97.13% Test Accuracy)</option>
+                <option value="EfficientNetB0">EfficientNet-B0 (95.83% Test Accuracy)</option>
+            </select>
+        </div>
+
+        <!-- Benchmark Dataset Test Samples -->
+        <div style="background: #ffffff; border: 1px solid #dde3ed; border-radius: 8px; padding: 14px 18px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 13px; font-weight: bold; color: #1a3c6e;">⚡ 1-Click Verification: Try Benchmark Test Scans</span>
+                <span style="font-size: 11px; color: #2b5797; background: #e8f0fe; padding: 3px 10px; border-radius: 12px; font-weight: 600;">From Nickparvar Test Dataset</span>
+            </div>
+            <p style="font-size: 12px; color: #666; margin: 0 0 10px 0;">Click any scan below to instantly test and verify the trained models' 97.8% clinical accuracy:</p>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                <div class="sample-card" onclick="loadSampleScan('/static/samples/glioma_sample.jpg', 'glioma_sample.jpg')" style="background: #fff; border: 1.5px solid #dc3545; border-radius: 6px; padding: 6px; cursor: pointer; text-align: center; transition: all 0.2s;">
+                    <img src="/static/samples/glioma_sample.jpg" alt="Glioma" style="width: 100%; height: 68px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 4px;">
+                    <span style="font-size: 12px; font-weight: bold; color: #dc3545;">Glioma</span>
+                </div>
+                <div class="sample-card" onclick="loadSampleScan('/static/samples/meningioma_sample.jpg', 'meningioma_sample.jpg')" style="background: #fff; border: 1.5px solid #fd7e14; border-radius: 6px; padding: 6px; cursor: pointer; text-align: center; transition: all 0.2s;">
+                    <img src="/static/samples/meningioma_sample.jpg" alt="Meningioma" style="width: 100%; height: 68px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 4px;">
+                    <span style="font-size: 12px; font-weight: bold; color: #fd7e14;">Meningioma</span>
+                </div>
+                <div class="sample-card" onclick="loadSampleScan('/static/samples/no_tumor_sample.jpg', 'no_tumor_sample.jpg')" style="background: #fff; border: 1.5px solid #28a745; border-radius: 6px; padding: 6px; cursor: pointer; text-align: center; transition: all 0.2s;">
+                    <img src="/static/samples/no_tumor_sample.jpg" alt="No Tumor" style="width: 100%; height: 68px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 4px;">
+                    <span style="font-size: 12px; font-weight: bold; color: #28a745;">No Tumor</span>
+                </div>
+                <div class="sample-card" onclick="loadSampleScan('/static/samples/pituitary_sample.jpg', 'pituitary_sample.jpg')" style="background: #fff; border: 1.5px solid #6f42c1; border-radius: 6px; padding: 6px; cursor: pointer; text-align: center; transition: all 0.2s;">
+                    <img src="/static/samples/pituitary_sample.jpg" alt="Pituitary" style="width: 100%; height: 68px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 4px;">
+                    <span style="font-size: 12px; font-weight: bold; color: #6f42c1;">Pituitary</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Box -->
+        <div class="upload-box" id="dropArea" onclick="document.getElementById('fileInput').click()">
+            <p style="margin: 0 0 6px 0; font-size: 15px;"><strong>Or Upload Any Brain MRI Scan</strong></p>
+            <p style="margin: 0 0 12px 0; font-size: 12px; color: #666;">Click to browse or drag & drop an axial MRI slice (JPG, PNG)</p>
+            <input type="file" id="fileInput" accept="image/*" style="display:none">
+            <div id="preview-wrap">
+                <img id="preview" src="" alt="Uploaded MRI preview">
+            </div>
+            <button id="analyzeBtn" disabled onclick="event.stopPropagation();">Analyze Scan</button>
+            <p id="status"></p>
+        </div>
+
+        <!-- Diagnostic Tip -->
+        <div style="margin-top: 10px; font-size: 12px; color: #41556e; background: #eef4fc; border-left: 3px solid #1a3c6e; padding: 10px 14px; border-radius: 4px; text-align: left; line-height: 1.4;">
+            <strong>Model Accuracy (braintumordetectionfinal.ipynb test set, 1080 scans):</strong>
+            ResNet-50: 97.78% &nbsp;|&nbsp; Custom CNN: 97.13% &nbsp;|&nbsp; EfficientNet-B0: 95.83%
+            &nbsp;&nbsp;<strong>Ensemble</strong> combines all three using accuracy-weighted averaging for the most stable result.
+        </div>
+
+        <!-- Results Section -->
+        <div id="result">
+            <h2>
+                <span>Diagnostic Result</span>
+                <span id="severityBadge" class="severity-pill" style="display:none"></span>
+            </h2>
+
+            <p style="margin: 0; font-size: 13px; color: #666;">Predicted Diagnosis:</p>
+            <div class="label-row">
+                <p class="label" id="predictedLabel">-</p>
+            </div>
+
+            <!-- Probability Bars -->
+            <div id="bars"></div>
+
+            <!-- Stats Container -->
+            <div class="stats-container">
+                <div class="stat-item">
+                    <div class="stat-label">Confidence</div>
+                    <div class="stat-value" id="stat-confidence">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Model Architecture</div>
+                    <div class="stat-value" id="stat-model">EfficientNet-B0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Inference Time</div>
+                    <div class="stat-value" id="stat-time">-</div>
+                </div>
+            </div>
+
+            <!-- Grad-CAM Section -->
+            <div class="gradcam-section">
+                <h3>Visual Attention Localization (Grad-CAM)</h3>
+                <div class="image-compare-grid">
+                    <div class="img-col">
+                        <p>Original MRI Input</p>
+                        <img id="origImgDisplay" src="" alt="Original Scan" />
+                    </div>
+                    <div class="img-col">
+                        <p>Grad-CAM Heatmap Overlay</p>
+                        <img id="gradcamImgDisplay" src="" alt="Grad-CAM Overlay" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explainable AI Clinical Insights -->
+            <div class="xai-box" id="xaiBox">
+                <h4>Explainable AI (X-AI) Clinical Profile</h4>
+                <div class="xai-meta" id="xaiLocation"></div>
+                <p id="xaiDesc"></p>
+                <h5 style="margin: 0 0 6px 0; font-size: 13px; color: #1a3c6e;">Recommended Clinical Protocol:</h5>
+                <ul class="protocol-list" id="xaiProtocols"></ul>
+            </div>
+
+            <!-- Multi-Model Consensus -->
+            <div class="consensus-box" id="consensusBox">
+                <h4>Multi-Model Diagnostic Consensus</h4>
+                <div id="consensusList"></div>
+            </div>
+        </div>
+
+        <p class="note">
+            Powered by trained Deep Learning weights with Grad-CAM visual interpretability &amp; Clinical X-AI guidance.
+        </p>
+
+    </div>
+
+    <!-- Team Section -->
+    <div class="team-section">
+        <h2>Project Team</h2>
+        <div class="team-grid">
+
+            <div class="team-card">
+                <img src="/elements/sir.jpeg"
+                    alt="Dr. Yatendra Sahu" onerror="this.src='https://iiitbhopal.ac.in/Document/Employee/Dr.%20Yatendra%20Sahu.jpg'" />
+                <div class="t-name">Dr. Yatendra Sahu</div>
+                <div class="t-role">Dept. of CSE, IIIT Bhopal</div>
+                <span class="t-badge badge-guide">Faculty Co-ordinator</span>
+            </div>
+
+            <div class="team-card">
+                <img src="/elements/akshat.jpeg" alt="Akshat" />
+                <div class="t-name">Akshat</div>
+                <div class="t-role">B.Tech CSE, IIIT Bhopal</div>
+                <span class="t-badge badge-student">Researcher</span>
+            </div>
+
+            <div class="team-card">
+                <img src="/elements/abhinav.jpeg" alt="Abhinav" />
+                <div class="t-name">Abhinav</div>
+                <div class="t-role">B.Tech CSE, IIIT Bhopal</div>
+                <span class="t-badge badge-student">Researcher</span>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <img src="/elements/IIITlogo.png" alt="IIIT Bhopal" onerror="this.style.display='none'" />
+        Brain Tumor Detection Using MRI Images - IIIT Bhopal
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const previewWrap = document.getElementById('preview-wrap');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const status = document.getElementById('status');
+        const resultBox = document.getElementById('result');
+        const predictedLabel = document.getElementById('predictedLabel');
+        const barsDiv = document.getElementById('bars');
+        const dropArea = document.getElementById('dropArea');
+        const modelSelect = document.getElementById('modelSelect');
+
+        const CLASS_COLORS = {
+            "Glioma": "#dc3545",
+            "Meningioma": "#fd7e14",
+            "No Tumor": "#28a745",
+            "Pituitary": "#6f42c1"
+        };
+
+        // File selection handling
+        fileInput.addEventListener('change', function () {
+            handleSelectedFile(fileInput.files[0]);
+        });
+
+        // Drag and drop handling
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.classList.add('dragover');
+        });
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('dragover');
+        });
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                handleSelectedFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        async function loadSampleScan(url, filename) {
+            status.textContent = 'Loading benchmark MRI study...';
+            try {
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const file = new File([blob], filename, { type: 'image/jpeg' });
+                
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                fileInput.files = dt.files;
+                
+                handleSelectedFile(file);
+                // Trigger analysis automatically
+                setTimeout(() => {
+                    analyzeBtn.click();
+                }, 100);
+            } catch (err) {
+                alert('Could not load sample: ' + err.message);
+                status.textContent = '';
+            }
+        }
+
+        function handleSelectedFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                previewWrap.style.display = 'block';
+                analyzeBtn.disabled = false;
+                resultBox.style.display = 'none';
+                status.textContent = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Run prediction
+        analyzeBtn.addEventListener('click', async function (e) {
+            e.stopPropagation();
+            if (!fileInput.files || fileInput.files.length === 0) return;
+
+            analyzeBtn.disabled = true;
+            status.textContent = 'Computing deep learning inference & Grad-CAM...';
+
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            formData.append('model', modelSelect.value);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    status.textContent = '';
+                } else {
+                    showRealResult(data);
+                    status.textContent = '';
+                }
+            } catch (err) {
+                alert('Connection error: ' + err.message);
+                status.textContent = '';
+            } finally {
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function showRealResult(data) {
+            const pred = data.prediction;
+            const xai = data.xai_explanation;
+
+            // 1. Predicted Label & Color
+            predictedLabel.textContent = pred.label;
+            const color = CLASS_COLORS[pred.label] || '#1a3c6e';
+            predictedLabel.style.color = color;
+
+            // Severity Badge
+            const sevBadge = document.getElementById('severityBadge');
+            sevBadge.style.display = 'inline-block';
+            sevBadge.textContent = xai.severity;
+            sevBadge.style.background = xai.color || color;
+
+            // 2. Probability Bars
+            barsDiv.innerHTML = '';
+            Object.entries(pred.probabilities).forEach(([name, pct]) => {
+                const barColor = CLASS_COLORS[name] || '#1a3c6e';
+                const row = document.createElement('div');
+                row.className = 'bar-row';
+                row.innerHTML =
+                    '<div class="bar-name">' + name + '</div>' +
+                    '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + barColor + ';"></div></div>' +
+                    '<div class="bar-pct" style="color:' + barColor + ';">' + pct + '%</div>';
+                barsDiv.appendChild(row);
+            });
+
+            // 3. Stats
+            document.getElementById('stat-confidence').textContent = pred.confidence_pct + '%';
+            document.getElementById('stat-model').textContent = data.selected_model;
+            document.getElementById('stat-time').textContent = data.inference_time;
+
+            // 4. Grad-CAM Images
+            document.getElementById('origImgDisplay').src = 'data:image/png;base64,' + data.original_image;
+            document.getElementById('gradcamImgDisplay').src = 'data:image/png;base64,' + data.gradcam_image;
+
+            // 5. X-AI Clinical Details
+            document.getElementById('xaiLocation').innerHTML = '<strong>Subtype:</strong> ' + xai.subtype + ' | <strong>Location:</strong> ' + xai.location;
+            document.getElementById('xaiDesc').textContent = xai.description;
+
+            const protocolList = document.getElementById('xaiProtocols');
+            protocolList.innerHTML = '';
+            xai.suggestions.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                protocolList.appendChild(li);
+            });
+
+            // 6. Consensus List
+            const consensusList = document.getElementById('consensusList');
+            consensusList.innerHTML = '';
+            Object.entries(data.all_model_predictions).forEach(([mName, info]) => {
+                const row = document.createElement('div');
+                row.className = 'consensus-row';
+                const mColor = CLASS_COLORS[info.label] || '#1a3c6e';
+                row.innerHTML =
+                    '<div class="consensus-name">' + mName + '</div>' +
+                    '<div class="consensus-pred" style="color:' + mColor + '">' + info.label + '</div>' +
+                    '<div class="consensus-conf" style="color:' + mColor + '">' + info.confidence + '%</div>';
+                consensusList.appendChild(row);
+            });
+
+            resultBox.style.display = 'block';
+            resultBox.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+
+</body>
+
+</html>
